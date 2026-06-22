@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dainfern Prep World Cup Pool 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        wcBlack: '#0a0a0a',
+                        wcMagenta: '#ff004d',
+                        wcCyan: '#00e5ff',
+                        wcGreen: '#00ff85',
+                        wcPurple: '#7000ff'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Abstract glowing background orbs to match 2026 neon branding */
+        .glow-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .orb-1 {
+            position: absolute;
+            top: -10%; left: -5%;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(255,0,77,0.15) 0%, rgba(10,10,10,0) 70%);
+        }
+        .orb-2 {
+            position: absolute;
+            bottom: -20%; right: -10%;
+            width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(0,229,255,0.1) 0%, rgba(10,10,10,0) 70%);
+        }
+        .orb-3 {
+            position: absolute;
+            top: 30%; right: 20%;
+            width: 40vw; height: 40vw;
+            background: radial-gradient(circle, rgba(0,255,133,0.08) 0%, rgba(10,10,10,0) 70%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00e5ff;
+        }
+
+        /* Gradient Text Utility */
+        .text-gradient {
+            background: linear-gradient(to right, #ff004d, #7000ff, #00e5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #00ff85;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 255, 133, 0.5);
+        }
+        .tab-inactive {
+            border-bottom: 3px solid transparent;
+            color: #888888;
+        }
+        .tab-inactive:hover {
+            color: #dddddd;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans flex flex-col min-h-screen">
+
+    <div class="glow-bg">
+        <div class="orb-1"></div>
+        <div class="orb-2"></div>
+        <div class="orb-3"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="w-full border-b border-white/10 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <!-- Fallback to a reliable Wikipedia Commons SVG of the 2026 Logo for high quality -->
+                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/7/77/2026_FIFA_World_Cup_Logo.svg/1200px-2026_FIFA_World_Cup_Logo.svg.png" 
+                     alt="World Cup 2026 Logo" 
+                     class="h-16 w-auto object-contain drop-shadow-xl"
+                     onerror="this.style.display='none';">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight uppercase">
+                        Dainfern Prep
+                    </h1>
+                    <h2 class="text-lg md:text-xl font-bold text-gradient uppercase tracking-widest">
+                        World Cup Pool 2026
+                    </h2>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="flex gap-4 md:gap-6 text-xs md:text-sm font-semibold uppercase tracking-wider overflow-x-auto pb-1 no-scrollbar">
+                <button id="btn-groups" onclick="switchTab('groups')" class="whitespace-nowrap pb-2 tab-active transition-all duration-300">
+                    Group Stage
+                </button>
+                <button id="btn-overall" onclick="switchTab('overall')" class="whitespace-nowrap pb-2 tab-inactive transition-all duration-300">
+                    Global Leaderboard
+                </button>
+                <button id="btn-staff" onclick="switchTab('staff')" class="whitespace-nowrap pb-2 tab-inactive transition-all duration-300">
+                    Staff Leaderboard
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
+        
+        <!-- Groups View -->
+        <div id="view-groups" class="fade-in block">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold mb-2">Group Standings</h3>
+                <p class="text-gray-400 text-sm">Teams ranked by points within their respective groups.</p>
+            </div>
+            <div id="groups-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Group cards will be injected here via JS -->
+            </div>
+        </div>
+
+        <!-- Overall Leaderboard View -->
+        <div id="view-overall" class="fade-in hidden">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold mb-2">Overall Leaderboard</h3>
+                <p class="text-gray-400 text-sm">Global ranking of all teams regardless of group.</p>
+            </div>
+            <div class="bg-zinc-900/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-black/50 text-xs uppercase tracking-widest text-gray-400 border-b border-white/10">
+                                <th class="p-4 w-16 text-center">Rank</th>
+                                <th class="p-4">Team</th>
+                                <th class="p-4 text-center">Group</th>
+                                <th class="p-4 text-center font-bold text-wcGreen">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overall-container" class="divide-y divide-white/5 text-sm">
+                            <!-- Overall rows will be injected here via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Leaderboard View -->
+        <div id="view-staff" class="fade-in hidden">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold mb-2 text-wcMagenta">Staff Leaderboard</h3>
+                <p class="text-gray-400 text-sm">Live standings fetched from the official tracker.</p>
+            </div>
+            
+            <div id="staff-loading" class="text-center py-10">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-wcMagenta mb-4"></div>
+                <p class="text-gray-400">Loading live data...</p>
+            </div>
+
+            <div id="staff-error" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 text-center max-w-2xl mx-auto">
+                <p class="text-red-200">Unable to load staff data. Please ensure the Google Sheet is published to the web as a CSV and the URL in the code is correct.</p>
+            </div>
+
+            <div id="staff-table-container" class="hidden bg-zinc-900/60 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-black/50 text-xs uppercase tracking-widest text-gray-400 border-b border-white/10">
+                                <th class="p-4 w-16 text-center">Rank</th>
+                                <th class="p-4">Staff Member</th>
+                                <th class="p-4 text-center font-bold text-wcGreen">Total Points</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-container" class="divide-y divide-white/5 text-sm">
+                            <!-- Staff rows will be injected here via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-white/10 bg-black/80 py-8 text-center text-xs text-gray-500 uppercase tracking-widest mt-auto">
+        <p>&copy; 2026 Dainfern Prep World Cup Pool. Unofficial Tracking.</p>
+    </footer>
+
+    <script>
+        // Data derived exactly from the provided spreadsheet context
+        const rawData = [
+            // Group A (Implied from first table column)
+            { name: "Mexico", group: "Group A", pts: 6, flag: "🇲🇽" },
+            { name: "South Africa", group: "Group A", pts: 1, flag: "🇿🇦" },
+            { name: "South Korea", group: "Group A", pts: 3, flag: "🇰🇷" },
+            { name: "Czechia", group: "Group A", pts: 1, flag: "🇨🇿" },
+            // Group B
+            { name: "Canada", group: "Group B", pts: 4, flag: "🇨🇦" },
+            { name: "Bosnia-Herzegovina", group: "Group B", pts: 1, flag: "🇧🇦" },
+            { name: "Qatar", group: "Group B", pts: 1, flag: "🇶🇦" },
+            { name: "Switzerland", group: "Group B", pts: 4, flag: "🇨🇭" },
+            // Group C
+            { name: "Brazil", group: "Group C", pts: 4, flag: "🇧🇷" },
+            { name: "Morocco", group: "Group C", pts: 4, flag: "🇲🇦" },
+            { name: "Haiti", group: "Group C", pts: 0, flag: "🇭🇹" },
+            { name: "Scotland", group: "Group C", pts: 3, flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+            // Group D
+            { name: "USA", group: "Group D", pts: 6, flag: "🇺🇸" },
+            { name: "Paraguay", group: "Group D", pts: 3, flag: "🇵🇾" },
+            { name: "Australia", group: "Group D", pts: 3, flag: "🇦🇺" },
+            { name: "Türkiye", group: "Group D", pts: 0, flag: "🇹🇷" },
+            // Group E
+            { name: "Germany", group: "Group E", pts: 6, flag: "🇩🇪" },
+            { name: "Curacao", group: "Group E", pts: 1, flag: "🇨🇼" },
+            { name: "Côte d'Ivoire", group: "Group E", pts: 3, flag: "🇨🇮" },
+            { name: "Ecuador", group: "Group E", pts: 1, flag: "🇪🇨" },
+            // Group F
+            { name: "Netherlands", group: "Group F", pts: 4, flag: "🇳🇱" },
+            { name: "Japan", group: "Group F", pts: 4, flag: "🇯🇵" },
+            { name: "Sweden", group: "Group F", pts: 3, flag: "🇸🇪" },
+            { name: "Tunisia", group: "Group F", pts: 0, flag: "🇹🇳" },
+            // Group G
+            { name: "Belgium", group: "Group G", pts: 2, flag: "🇧🇪" },
+            { name: "Egypt", group: "Group G", pts: 4, flag: "🇪🇬" },
+            { name: "IR Iran", group: "Group G", pts: 2, flag: "🇮🇷" },
+            { name: "New Zealand", group: "Group G", pts: 1, flag: "🇳🇿" },
+            // Group H
+            { name: "Spain", group: "Group H", pts: 4, flag: "🇪🇸" },
+            { name: "Cabo Verde", group: "Group H", pts: 2, flag: "🇨🇻" },
+            { name: "Saudi Arabia", group: "Group H", pts: 1, flag: "🇸🇦" },
+            { name: "Uruguay", group: "Group H", pts: 2, flag: "🇺🇾" },
+            // Group I
+            { name: "France", group: "Group I", pts: 3, flag: "🇫🇷" },
+            { name: "Senegal", group: "Group I", pts: 0, flag: "🇸🇳" },
+            { name: "Iraq", group: "Group I", pts: 0, flag: "🇮🇶" },
+            { name: "Norway", group: "Group I", pts: 3, flag: "🇳🇴" },
+            // Group J
+            { name: "Argentina", group: "Group J", pts: 3, flag: "🇦🇷" },
+            { name: "Algeria", group: "Group J", pts: 0, flag: "🇩🇿" },
+            { name: "Austria", group: "Group J", pts: 3, flag: "🇦🇹" },
+            { name: "Jordan", group: "Group J", pts: 0, flag: "🇯🇴" },
+            // Group K
+            { name: "Portugal", group: "Group K", pts: 1, flag: "🇵🇹" },
+            { name: "Congo DR", group: "Group K", pts: 1, flag: "🇨🇩" },
+            { name: "Uzbekistan", group: "Group K", pts: 0, flag: "🇺🇿" },
+            { name: "Colombia", group: "Group K", pts: 3, flag: "🇨🇴" },
+            // Group L
+            { name: "England", group: "Group L", pts: 3, flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+            { name: "Croatia", group: "Group L", pts: 0, flag: "🇭🇷" },
+            { name: "Ghana", group: "Group L", pts: 3, flag: "🇬🇭" },
+            { name: "Panama", group: "Group L", pts: 0, flag: "🇵🇦" }
+        ];
+
+        // ==========================================
+        // IMPORTANT: ADD YOUR CSV URL HERE
+        // Instructions: File -> Share -> Publish to web -> Select 'Staff Leaderboard' Tab -> Select 'CSV' -> Publish -> Copy Link
+        // ==========================================
+        const STAFF_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhvQ_ou4P2JhF7XUbjBYs-6Lin2M9-dPhVj6SPWr3cnwZ7sZu-yXBTPnksWYojD5xIY0UyOKvU2o0c/pub?gid=1194251186&single=true&output=csv"; 
+        
+        // Mock data fallback if URL is not provided yet
+        let staffData = [
+            { name: "John Doe", pts: 45 },
+            { name: "Jane Smith", pts: 42 },
+            { name: "Coach Mike", pts: 38 },
+            { name: "Mrs. Adams", pts: 30 }
+        ];
+
+        // Utility to sort teams
+        function sortTeams(teamsArray) {
+            return teamsArray.sort((a, b) => {
+                // Primary sort: Points descending
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                // Secondary sort: Alphabetical ascending
+                return a.name.localeCompare(b.name);
+            });
+        }
+
+        // Render Group Stage View
+        function renderGroups() {
+            const container = document.getElementById('groups-container');
+            container.innerHTML = '';
+
+            // Extract unique groups and sort them alphabetically
+            const groupNames = [...new Set(rawData.map(t => t.group))].sort();
+
+            groupNames.forEach(groupName => {
+                const groupTeams = rawData.filter(t => t.group === groupName);
+                const sortedTeams = sortTeams(groupTeams);
+
+                let rowsHtml = '';
+                sortedTeams.forEach((team, index) => {
+                    // Highlight top 2 teams in a group to mimic advancement styling
+                    const isTopTwo = index < 2;
+                    const rowClass = isTopTwo ? "bg-white/5 border-l-2 border-wcCyan" : "opacity-80";
+                    
+                    rowsHtml += `
+                        <div class="flex justify-between items-center py-2 px-3 mb-1 rounded ${rowClass} hover:bg-white/10 transition-colors">
+                            <div class="flex items-center gap-2">
+                                <span class="w-4 text-center text-xs font-bold text-gray-500">${index + 1}</span>
+                                <span class="text-lg" title="${team.name}">${team.flag}</span>
+                                <span class="font-semibold text-sm tracking-wide ${isTopTwo ? 'text-white' : 'text-gray-300'}">${team.name}</span>
+                            </div>
+                            <div class="font-bold text-sm ${isTopTwo ? 'text-wcGreen' : 'text-gray-400'}">
+                                ${team.pts}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const cardHtml = `
+                    <div class="bg-zinc-900/60 backdrop-blur-sm border border-white/10 rounded-2xl p-5 shadow-xl hover:border-white/20 transition-all duration-300 transform hover:-translate-y-1 group">
+                        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+                            <h4 class="text-xl font-bold tracking-wider text-wcCyan group-hover:text-wcMagenta transition-colors">${groupName}</h4>
+                            <span class="text-[10px] uppercase tracking-widest text-gray-500 bg-black px-2 py-1 rounded-full">Pts</span>
+                        </div>
+                        <div class="flex flex-col">
+                            ${rowsHtml}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Render Overall Leaderboard
+        function renderOverall() {
+            const container = document.getElementById('overall-container');
+            container.innerHTML = '';
+
+            // Clone and sort all teams
+            const sortedAll = sortTeams([...rawData]);
+
+            let html = '';
+            sortedAll.forEach((team, index) => {
+                let rankBadge = `<span class="text-gray-400 font-bold">${index + 1}</span>`;
+                
+                // Add special styling for top 3
+                if (index === 0) rankBadge = `<span class="bg-gradient-to-br from-yellow-300 to-yellow-600 text-black w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(253,224,71,0.5)]">1</span>`;
+                if (index === 1) rankBadge = `<span class="bg-gradient-to-br from-gray-300 to-gray-500 text-black w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(209,213,219,0.5)]">2</span>`;
+                if (index === 2) rankBadge = `<span class="bg-gradient-to-br from-amber-600 to-amber-800 text-white w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(180,83,9,0.5)]">3</span>`;
+
+                html += `
+                    <tr class="hover:bg-white/5 transition-colors group">
+                        <td class="p-4 text-center">
+                            <div class="flex justify-center">${rankBadge}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${team.flag}</span>
+                                <span class="font-semibold text-base">${team.name}</span>
+                            </div>
+                        </td>
+                        <td class="p-4 text-center">
+                            <span class="text-xs uppercase tracking-widest text-gray-400 bg-black/50 px-3 py-1 rounded-full border border-white/5 group-hover:border-wcCyan/30 transition-colors">
+                                ${team.group}
+                            </span>
+                        </td>
+                        <td class="p-4 text-center font-bold text-lg text-wcGreen">
+                            ${team.pts}
+                        </td>
+                    </tr>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Fetch and Parse Staff Data from Google Sheets CSV
+        async function loadStaffData() {
+            const loadingEl = document.getElementById('staff-loading');
+            const errorEl = document.getElementById('staff-error');
+            const tableEl = document.getElementById('staff-table-container');
+
+            if (STAFF_CSV_URL === "YOUR_PUBLISHED_CSV_URL_HERE") {
+                // If URL isn't set, use the mock data to show the layout
+                renderStaff(staffData);
+                loadingEl.classList.add('hidden');
+                tableEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(STAFF_CSV_URL);
+                if (!response.ok) throw new Error("Network response was not ok");
+                const csvText = await response.text();
+                
+                // Extremely basic CSV parser (Assumes Format: Name, Points)
+                // You may need to adjust indices [0] and [1] based on your actual sheet columns
+                const rows = csvText.split('\n').map(row => row.split(','));
+                
+                // Remove header row if it exists
+                if(isNaN(parseInt(rows[0][1]))) {
+                    rows.shift(); 
+                }
+
+                const parsedData = rows.map(row => ({
+                    name: row[0] ? row[0].replace(/['"]+/g, '').trim() : 'Unknown',
+                    pts: row[1] ? parseInt(row[1].replace(/['"]+/g, '').trim()) : 0
+                })).filter(item => item.name !== 'Unknown' && !isNaN(item.pts));
+
+                // Sort descending by points
+                parsedData.sort((a, b) => b.pts - a.pts);
+
+                renderStaff(parsedData);
+                
+                loadingEl.classList.add('hidden');
+                tableEl.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error fetching staff data:", error);
+                loadingEl.classList.add('hidden');
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        // Render Staff Leaderboard
+        function renderStaff(data) {
+            const container = document.getElementById('staff-container');
+            container.innerHTML = '';
+
+            let html = '';
+            data.forEach((staff, index) => {
+                let rankBadge = `<span class="text-gray-400 font-bold">${index + 1}</span>`;
+                
+                if (index === 0) rankBadge = `<span class="bg-gradient-to-br from-yellow-300 to-yellow-600 text-black w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(253,224,71,0.5)]">1</span>`;
+                if (index === 1) rankBadge = `<span class="bg-gradient-to-br from-gray-300 to-gray-500 text-black w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(209,213,219,0.5)]">2</span>`;
+                if (index === 2) rankBadge = `<span class="bg-gradient-to-br from-amber-600 to-amber-800 text-white w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-[0_0_10px_rgba(180,83,9,0.5)]">3</span>`;
+
+                html += `
+                    <tr class="hover:bg-white/5 transition-colors group">
+                        <td class="p-4 text-center">
+                            <div class="flex justify-center">${rankBadge}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="font-semibold text-base">${staff.name}</span>
+                        </td>
+                        <td class="p-4 text-center font-bold text-lg text-wcGreen">
+                            ${staff.pts}
+                        </td>
+                    </tr>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            const viewGroups = document.getElementById('view-groups');
+            const viewOverall = document.getElementById('view-overall');
+            const viewStaff = document.getElementById('view-staff');
+            
+            const btnGroups = document.getElementById('btn-groups');
+            const btnOverall = document.getElementById('btn-overall');
+            const btnStaff = document.getElementById('btn-staff');
+
+            // Reset all
+            viewGroups.classList.add('hidden');
+            viewOverall.classList.add('hidden');
+            viewStaff.classList.add('hidden');
+            
+            btnGroups.classList.replace('tab-active', 'tab-inactive');
+            btnOverall.classList.replace('tab-active', 'tab-inactive');
+            btnStaff.classList.replace('tab-active', 'tab-inactive');
+
+            // Activate requested
+            if (tabId === 'groups') {
+                viewGroups.classList.remove('hidden');
+                btnGroups.classList.replace('tab-inactive', 'tab-active');
+            } else if (tabId === 'overall') {
+                viewOverall.classList.remove('hidden');
+                btnOverall.classList.replace('tab-inactive', 'tab-active');
+            } else if (tabId === 'staff') {
+                viewStaff.classList.remove('hidden');
+                btnStaff.classList.replace('tab-inactive', 'tab-active');
+            }
+        }
+
+        // Initialize application on load
+        window.onload = function() {
+            renderGroups();
+            renderOverall();
+            loadStaffData();
+            // Default to groups view
+            switchTab('groups');
+        };
+    </script>
+</body>
+</html>
